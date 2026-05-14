@@ -47,14 +47,33 @@ Look up the country's official language(s) from the prior analysis context.
 
 Wait for the user's choice before proceeding.
 
-### Step 3 — Dispatch the platform agents in parallel
-Single message with one Agent tool call per selected platform × language combination (e.g., two platforms × two languages = four parallel calls).
+### Step 3 — Determine the output directory and per-agent paths
+Read the prior analysis's directory path from the conversation context (the analysis skill states it in its Step 5 message). Call it `<output_dir>`. If multiple analyses exist in this conversation, use the most recent.
 
-Each agent receives:
+Compute `output_path` for each agent × language combination using this table. The default language uses bare names; non-default languages get a BCP-47 suffix before the extension:
+
+| Agent | Files (default language) | Files (extra language `<lang>`) |
+|---|---|---|
+| `x-threader` | `x.md` | `x.<lang>.md` |
+| `threads-writer` | `threads.md` | `threads.<lang>.md` |
+| `bluesky-poster` | `bluesky.md` | `bluesky.<lang>.md` |
+| `facebook-author` | `facebook.md` | `facebook.<lang>.md` |
+| `tiktok-creator` | `tiktok.script.md` + `tiktok.video-prompt.txt` | `tiktok.<lang>.script.md` + `tiktok.<lang>.video-prompt.txt` |
+| `instagram-designer` | `instagram.carousel.md` + (if Reel) `instagram.reel.script.md` + `instagram.reel.video-prompt.txt` | `instagram.<lang>.carousel.md` + (if Reel) `instagram.<lang>.reel.script.md` + `instagram.<lang>.reel.video-prompt.txt` |
+| `youtube-scripter` | `youtube.script.md` + `youtube.video-prompts.md` + `youtube.thumbnail-prompt.txt` | `youtube.<lang>.script.md` + `youtube.<lang>.video-prompts.md` + `youtube.<lang>.thumbnail-prompt.txt` |
+
+Each agent owns multiple files; pass a `output_paths` map listing them all.
+
+### Step 4 — Dispatch the platform agents in parallel
+Single message with one Agent tool call per selected platform × language combination. Each agent receives:
 
 ```
 country: <country>
 output_language: <chosen language for this call>
+output_dir: <output_dir>
+output_paths:
+  <key1>: <output_dir>/<filename1>
+  <key2>: <output_dir>/<filename2>
 verdict: |
   <the synthesised verdict text from the prior analysis>
 raw_analyst_outputs:
@@ -66,20 +85,30 @@ primary_source_urls:
   - <URL>
 ```
 
-Tell each agent: output in `output_language`, plain everyday language, no figure or quote without a primary-source URL from `primary_source_urls`.
+The `output_paths` keys per agent:
 
-### Step 4 — Present the results
-Group outputs under headings:
+- `x-threader`: `post`
+- `threads-writer`: `post`
+- `bluesky-poster`: `thread`
+- `facebook-author`: `post`
+- `tiktok-creator`: `script`, `video_prompt`
+- `instagram-designer`: `carousel`, and if Reel selected: `reel_script`, `reel_video_prompt`
+- `youtube-scripter`: `script`, `video_prompts`, `thumbnail_prompt`
+
+Tell each agent: write your outputs to the given `output_paths` using the `Write` tool. Do NOT return inline content in your message — return only the list of file paths you wrote and a one-line summary per file. Output in `output_language`. Plain everyday language. No figure or quote without a primary-source URL.
+
+### Step 5 — Present the file paths
+Collect the file paths reported by each agent. Present them grouped by platform:
 
 ```
-## <Platform name>
-### <Language A>
-<content from agent>
-### <Language B>
-<content from agent>
+## <Platform name> — <language(s)>
+- `<output_dir>/<file 1>` — <one-line summary from the agent>
+- `<output_dir>/<file 2>` — <one-line summary>
 ```
 
-End with one sentence reminding the user that every number and quote in the posts is traceable to the cited primary sources.
+End with one sentence reminding the user that every number and quote in the saved files is traceable to the cited primary sources from the prior analysis.
+
+Do NOT paste the contents of the saved files into chat. The user can `cat` or open them.
 
 ## Failure handling
 
@@ -88,3 +117,4 @@ End with one sentence reminding the user that every number and quote in the post
 | User names a platform that isn't supported | Tell them which platforms are supported; ask if they want one of those. |
 | Content agent malformed output | Re-dispatch that one agent once with an explicit format reminder; if still malformed, surface the raw output. |
 | User asks for content before an analysis exists | Do not fire. Suggest running the analysis first. |
+| `Write` operation fails inside an agent | The agent should report the failure with its agent name and the path it tried to write. You then tell the user which agent failed and the specific error, and offer to retry under a different path or to print the content inline as a fallback. |
