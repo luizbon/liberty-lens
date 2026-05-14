@@ -43,7 +43,7 @@ class PromptsFile:
 
 _SHOT_HEADING_RE = re.compile(r"^## Shot (\d+)\s*\(([^)]+)\)\s*$", re.MULTILINE)
 _MASTER_RE = re.compile(
-    r"^## Master prompt[^\n]*\n+(.+?)(?=^## Shot \d+|\Z)",
+    r"^## Master prompt[^\n]*\n+(.+?)(?=^## Music prompt|^## Shot \d+|\Z)",
     re.MULTILINE | re.DOTALL,
 )
 _MUSIC_RE = re.compile(
