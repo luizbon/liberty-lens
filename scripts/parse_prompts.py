@@ -37,12 +37,17 @@ class Shot:
 class PromptsFile:
     header: str
     master_prompt: str
+    music_prompt: str
     shots: list[Shot]
 
 
 _SHOT_HEADING_RE = re.compile(r"^## Shot (\d+)\s*\(([^)]+)\)\s*$", re.MULTILINE)
 _MASTER_RE = re.compile(
     r"^## Master prompt[^\n]*\n+(.+?)(?=^## Shot \d+|\Z)",
+    re.MULTILINE | re.DOTALL,
+)
+_MUSIC_RE = re.compile(
+    r"^## Music prompt[^\n]*\n+(.+?)(?=^## Shot \d+|^## Master prompt|\Z)",
     re.MULTILINE | re.DOTALL,
 )
 
@@ -58,6 +63,9 @@ def parse(path: Path) -> PromptsFile:
     if not master_match:
         raise ValueError(f"{path}: missing '## Master prompt' section")
     master_prompt = master_match.group(1).strip()
+
+    music_match = _MUSIC_RE.search(text)
+    music_prompt = music_match.group(1).strip() if music_match else ""
 
     shots: list[Shot] = []
     matches = list(_SHOT_HEADING_RE.finditer(text))
@@ -78,7 +86,12 @@ def parse(path: Path) -> PromptsFile:
             )
         )
 
-    return PromptsFile(header=header, master_prompt=master_prompt, shots=shots)
+    return PromptsFile(
+        header=header,
+        master_prompt=master_prompt,
+        music_prompt=music_prompt,
+        shots=shots,
+    )
 
 
 if __name__ == "__main__":
@@ -94,6 +107,7 @@ if __name__ == "__main__":
         {
             "header": parsed.header,
             "master_prompt": parsed.master_prompt,
+            "music_prompt": parsed.music_prompt,
             "shots": [
                 {"number": s.number, "time_range": s.time_range, "prompt": s.prompt}
                 for s in parsed.shots
