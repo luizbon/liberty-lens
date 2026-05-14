@@ -58,8 +58,8 @@ Compute `output_path` for each agent × language combination using this table. T
 | `threads-writer` | `threads.md` | `threads.<lang>.md` |
 | `bluesky-poster` | `bluesky.md` | `bluesky.<lang>.md` |
 | `facebook-author` | `facebook.md` | `facebook.<lang>.md` |
-| `tiktok-creator` | `tiktok.script.md` + `tiktok.video-prompt.txt` | `tiktok.<lang>.script.md` + `tiktok.<lang>.video-prompt.txt` |
-| `instagram-designer` | `instagram.carousel.md` + (if Reel) `instagram.reel.script.md` + `instagram.reel.video-prompt.txt` | `instagram.<lang>.carousel.md` + (if Reel) `instagram.<lang>.reel.script.md` + `instagram.<lang>.reel.video-prompt.txt` |
+| `tiktok-creator` | `tiktok.script.md` + `tiktok.video-prompts.md` | `tiktok.<lang>.script.md` + `tiktok.<lang>.video-prompts.md` |
+| `instagram-designer` | `instagram.carousel.md` + (if Reel) `instagram.reel.script.md` + `instagram.reel.video-prompts.md` | `instagram.<lang>.carousel.md` + (if Reel) `instagram.<lang>.reel.script.md` + `instagram.<lang>.reel.video-prompts.md` |
 | `youtube-scripter` | `youtube.script.md` + `youtube.video-prompts.md` + `youtube.thumbnail-prompt.txt` | `youtube.<lang>.script.md` + `youtube.<lang>.video-prompts.md` + `youtube.<lang>.thumbnail-prompt.txt` |
 
 Each agent owns multiple files; pass a `output_paths` map listing them all.
@@ -91,8 +91,8 @@ The `output_paths` keys per agent:
 - `threads-writer`: `post`
 - `bluesky-poster`: `thread`
 - `facebook-author`: `post`
-- `tiktok-creator`: `script`, `video_prompt`
-- `instagram-designer`: `carousel`, and if Reel selected: `reel_script`, `reel_video_prompt`
+- `tiktok-creator`: `script`, `video_prompts`
+- `instagram-designer`: `carousel`, and if Reel selected: `reel_script`, `reel_video_prompts`
 - `youtube-scripter`: `script`, `video_prompts`, `thumbnail_prompt`
 
 Tell each agent: write your outputs to the given `output_paths` using the `Write` tool. Do NOT return inline content in your message — return only the list of file paths you wrote and a one-line summary per file. Output in `output_language`. Plain everyday language. No figure or quote without a primary-source URL.
