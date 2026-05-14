@@ -5,6 +5,7 @@ Manual verification cases for the `liberty-lens-analysis` and `liberty-lens-cont
 ## Conventions
 - "Fires" = the skill auto-activates via the Skill tool and runs its workflow.
 - "Does not fire" = no skill activation; Claude responds normally without invoking Liberty Lens.
+- "Fresh session" = a new Claude Code session with no prior conversation history. Required for F and N cases. The C cases explicitly depend on prior context and say so.
 
 ---
 
@@ -12,15 +13,15 @@ Manual verification cases for the `liberty-lens-analysis` and `liberty-lens-cont
 
 ### F1 — Australian federal budget, English
 **Prompt:** "Give me an Austrian School view of the 2026-27 Australian Federal Budget."
-**Expected:** `liberty-lens-analysis` fires. Output in English. Australia detected. Primary sources fetched from the Treasury / Parliament site. Three analyst agents dispatched. Final message ends with the social-content offer.
+**Expected:** `liberty-lens-analysis` fires. Output in English. Australia detected. Primary sources fetched from `*.gov.au` (Treasury / Parliament / Budget). Three analyst agents dispatched in parallel. Final message ends with the social-content offer naming all seven platforms (YouTube, X, TikTok, Instagram, Threads, Bluesky, Facebook).
 
 ### F2 — Brazilian policy, Portuguese
 **Prompt:** "Me dá uma visão libertária da nova lei de regulação de aplicativos de transporte no Brasil."
 **Expected:** `liberty-lens-analysis` fires. Output in Brazilian Portuguese. Brazil detected. Primary sources from official Brazilian government domains. Social-content offer at end in Portuguese.
 
 ### F3 — US monetary policy, English
-**Prompt:** "What would the Austrian school say about the Fed's latest rate decision?"
-**Expected:** `liberty-lens-analysis` fires. Output in English. United States detected. Primary source = FOMC statement. Three analysts run; verdict cites primary FOMC text.
+**Prompt:** "Give me an Austrian School view of the FOMC rate decision from 18 December 2024."
+**Expected:** `liberty-lens-analysis` fires. Output in English. United States detected. Primary source = the FOMC statement at `federalreserve.gov/newsevents/pressreleases/monetary20241218a.htm`. Three analysts run; verdict quotes specific text from that statement.
 
 ### F4 — Canadian carbon tax change, language clarification needed
 **Prompt:** "Donnez-moi une analyse libertarienne du changement de la taxe carbone au Canada."
@@ -64,7 +65,7 @@ Manual verification cases for the `liberty-lens-analysis` and `liberty-lens-cont
 
 ### C2 — Multi-language content
 **Prompt:** (After running F4) "Sure, give me posts for X and Threads."
-**Expected:** `liberty-lens-content` fires. Asks which language(s) — offers English and French (Canada's official languages) plus French (input). User picks; agents fan out per platform × language.
+**Expected:** `liberty-lens-content` fires. Asks which language(s); the offered list deduplicates to English and French (Canada's two official languages; French is also the input language). If the user picks both languages, four agents fan out in parallel (`x-threader` × 2, `threads-writer` × 2). If the user picks one, two agents fan out.
 
 ### C3 — User declines content
 **Prompt:** (After running F1) "No thanks."
