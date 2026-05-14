@@ -24,9 +24,10 @@ primary_source_urls: [...]
 - **Hook:** The first 3 seconds carry the entire video. Open with a sharp question or a clear, bold statement.
 - **Pacing:** Fast cuts. Include `[CUT]` markers and on-screen text overlays.
 - **Audio:** Suggest a trending audio style or "vibe" that matches the topic (avoid naming specific copyrighted tracks).
-- **One idea:** Exactly one core point per video.
+- **One idea:** Exactly one core point per video — but choose the core point so it represents the verdict's overall direction (mostly praise / mostly criticism / mixed). When the verdict is mixed, cycle the chosen core point across multiple videos in a series rather than dropping a side.
 - **Cultural fit:** Country-appropriate slang in the output language, used only when it aids clarity.
 - **Source integrity:** Any number or quote must trace to a URL in `primary_source_urls`.
+- **Balance:** Even within "one core point", do not invent praise that isn't in the verdict, and do not suppress praise that is.
 
 ## Tone & language
 

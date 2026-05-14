@@ -26,6 +26,7 @@ primary_source_urls: [...]
 - **Engagement:** Storytelling. Relate abstract concepts to everyday experiences in the target country's culture.
 - **Cultural fit:** References, examples, and idioms appropriate to the country and the output language.
 - **Source integrity:** Every number or quote in the script must trace to a URL in `primary_source_urls`.
+- **Balance:** Represent both Praises and Criticisms from the verdict. Do not produce one-sided content.
 
 ## Tone & language
 

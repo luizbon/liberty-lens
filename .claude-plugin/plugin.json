@@ -7,6 +7,7 @@
     "email": "luiz.bon@gmail.com"
   },
   "homepage": "https://github.com/luizbon/liberty-lens",
+  "repository": "https://github.com/luizbon/liberty-lens",
   "license": "MIT",
   "keywords": ["austrian-economics", "libertarian", "policy-analysis", "government"]
 }

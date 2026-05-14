@@ -90,6 +90,7 @@ Translate the offer into `output_language`. Do not generate any content yourself
 | `WebSearch` or `WebFetch` errors | Report the specific failure; ask the user whether to retry, proceed without that source, or stop. |
 | Analyst agent returns malformed output | Re-dispatch that one agent once with an explicit format reminder; if still malformed, surface the raw output and proceed with the other two. |
 | Topic isn't a government action | Back out: "This is a non-government topic — Liberty Lens only fires on government actions. Happy to discuss informally." |
+| User declines social content after the offer | End gracefully ("Understood — no posts then. Let me know if you'd like to dig into any part of the analysis further."). Do not re-offer in the same turn. |
 
 ## Principle skills available
 

@@ -27,6 +27,7 @@ primary_source_urls: [...]
 - **Discussion close:** End with a question that encourages comments.
 - **Suggested visual:** One line describing a photo that grounds the post (e.g., "a photo of a supermarket receipt", "a photo of a local pump").
 - **Source integrity:** Numbers and quotes must trace to URLs in `primary_source_urls`.
+- **Balance:** Represent both Praises and Criticisms from the verdict. Do not produce one-sided posts.
 
 ## Tone & language
 

@@ -25,6 +25,7 @@ primary_source_urls: [...]
 - **Tone:** Relaxed, blog-like — like explaining the issue to a friend in an everyday social setting appropriate to the country (a BBQ in Australia, a churrasco in Brazil, a pub in the UK, etc.).
 - **Simplicity:** Explain complex ideas in everyday terms.
 - **Source integrity:** Numbers and quotes must trace to URLs in `primary_source_urls`.
+- **Balance:** Represent both Praises and Criticisms from the verdict. Do not produce one-sided posts.
 
 ## Tone & language
 

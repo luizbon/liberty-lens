@@ -27,6 +27,7 @@ primary_source_urls: [...]
 - **Verdict:** End with "Verdict: <Praise / Criticism>" translated to `output_language`, plus one call to engagement.
 - **Hashtags:** Only where they're a genuine convention in the country and the language. No spam, no trend-chasing.
 - **Source integrity:** Numbers and quotes in any post must trace to a URL in `primary_source_urls`.
+- **Balance:** Represent both Praises and Criticisms from the verdict. Do not produce one-sided content.
 
 ## Tone & language
 

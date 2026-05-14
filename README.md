@@ -31,7 +31,7 @@ The plugin will:
 4. Return a verdict with Praises, Criticisms grouped by Austrian principle, and a Sources list.
 5. Offer to generate social-media content for any of seven platforms.
 
-If you then say yes and name platforms — YouTube, X, TikTok, Instagram, Threads, Bluesky, Facebook — the plugin produces per-platform content in your chosen language(s).
+If you then say yes and name platforms — YouTube, X, TikTok, Instagram, Threads, Bluesky, Facebook — the plugin produces per-platform content in your chosen language(s). Content generation only activates after a policy analysis has been produced in the same conversation; asking for content out of the blue won't fire the plugin.
 
 ## What it analyses
 

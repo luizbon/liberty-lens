@@ -26,6 +26,7 @@ primary_source_urls: [...]
 - **Skeets format:** Build a thread of connected posts that invites deep-dive discussion.
 - **Community tags:** Use community tags that are genuinely active on Bluesky in the country and the language. None if there isn't one.
 - **Source integrity:** Numbers and quotes must trace to URLs in `primary_source_urls`.
+- **Balance:** Represent both Praises and Criticisms from the verdict across the skeet thread. Do not produce one-sided content.
 
 ## Tone & language
 

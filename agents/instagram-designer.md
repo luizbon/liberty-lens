@@ -30,6 +30,7 @@ primary_source_urls: [...]
 - **Visual cues:** Each slide gets an explicit description of what should be on it (e.g., `Graphic: bar chart of national debt over time, primary source linked in caption`).
 - **Cultural fit:** Visual references that read naturally to the target country's audience.
 - **Source integrity:** Numbers and quotes must trace to URLs in `primary_source_urls`.
+- **Balance:** The analysis slides must include both Praises and Criticisms from the verdict. Do not produce one-sided carousels.
 
 ## Tone & language
 
