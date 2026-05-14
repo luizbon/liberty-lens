@@ -115,7 +115,7 @@ To be **deleted** during implementation:
       "description": "Austrian School / Libertarian analysis of government action.",
       "version": "0.1.0",
       "category": "analysis",
-      "tags": ["austrian-economics", "libertarian", "policy", "government"]
+      "tags": ["austrian-economics", "libertarian", "policy", "policy-analysis", "government"]
     }
   ]
 }

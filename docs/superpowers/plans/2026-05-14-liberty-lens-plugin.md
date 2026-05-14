@@ -59,7 +59,7 @@ Write `/Users/luizb/code/personal/liberty-lens/.claude-plugin/marketplace.json`:
       "description": "Austrian School / Libertarian analysis of government action.",
       "version": "0.1.0",
       "category": "analysis",
-      "tags": ["austrian-economics", "libertarian", "policy", "government"]
+      "tags": ["austrian-economics", "libertarian", "policy", "policy-analysis", "government"]
     }
   ]
 }
