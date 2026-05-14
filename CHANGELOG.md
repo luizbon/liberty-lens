@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] — 2026-05-15
+
+### Added
+- Automation scripts under `scripts/` that read `.video-prompts.md` files and generate real `.mp4` videos using `mlx-video` on Apple Silicon. Entry point: `python scripts/generate_video.py --dir <output_dir> --platform tiktok|instagram-reel|youtube`. Supports LTX-2 (default) and Wan2.2 backends.
+
+### Changed
+- Video prompts now produce 4–8 shots of **8 seconds each** instead of one monolithic prompt. This reflects the per-call duration cap of current AI video tools (Sora, Veo, Runway, Pika, Kling, Hailuo, mlx-video LTX-2/Wan2.2).
+- File renames:
+  - `tiktok.video-prompt.txt` → `tiktok.video-prompts.md`
+  - `instagram.reel.video-prompt.txt` → `instagram.reel.video-prompts.md`
+- Each shot prompt is now its own `## Shot N (mm:ss – mm:ss)` block separated by `---`, with a single `## Master prompt — overall aesthetic` block at the top for consistency.
+- Scripts in the agent's script file are now numbered by shot (`Shot 1: …`, `Shot 2: …`) so they map 1:1 to the prompts file.
+- Content orchestrator's per-agent `output_paths` map updated for the new filenames.
+
+### Migration notes
+- v0.2.0 → v0.3.0 changes the AI video prompt filenames and structure. Any v0.2.0 prompts saved to disk remain readable but are not directly compatible with the new `scripts/generate_video.py` — re-run the content step to regenerate prompts in the 8s-shot format.
+- The `scripts/` directory is optional. Users who only want prompts as text artefacts do not need to install `mlx-video` or `ffmpeg`.
+
 ## [0.2.0] — 2026-05-14
 
 ### Added

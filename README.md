@@ -41,14 +41,18 @@ liberty-lens-output/<country>--<topic>--<YYYY-MM-DD>/
 ├── analyst-*.md
 ├── x.md
 ├── youtube.script.md
-├── youtube.video-prompts.md
+├── youtube.video-prompts.md          # master + numbered 8s shot prompts
 ├── youtube.thumbnail-prompt.txt
+├── tiktok.script.md
+├── tiktok.video-prompts.md           # master + 4–8 numbered 8s shot prompts
 ├── ... (one file or set per platform you chose)
 ```
 
 Re-running the analysis on the same country prompts you to reuse, refresh, or run a fresh analysis. Re-using a prior analysis skips straight to the social-content offer.
 
 AI prompts in the saved files are tool-agnostic — paste them into Sora, Veo, Runway, Pika, Kling, DALL-E, Midjourney, Stable Diffusion, Imagen, Flux, or any equivalent tool.
+
+**Generating the actual videos.** The plugin produces *prompts*; an optional `scripts/` directory turns them into `.mp4` files using [`mlx-video`](https://github.com/Blaizzy/mlx-video) on Apple Silicon. See [`scripts/README.md`](scripts/README.md) for the workflow: install `mlx-video` + `ffmpeg`, then run `python scripts/generate_video.py --dir <output_dir> --platform tiktok` (or `instagram-reel`, `youtube`).
 
 ## What it analyses
 
