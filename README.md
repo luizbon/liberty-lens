@@ -33,6 +33,23 @@ The plugin will:
 
 If you then say yes and name platforms — YouTube, X, TikTok, Instagram, Threads, Bluesky, Facebook — the plugin produces per-platform content in your chosen language(s). Content generation only activates after a policy analysis has been produced in the same conversation; asking for content out of the blue won't fire the plugin.
 
+**Where the output goes.** Liberty Lens writes results to disk under your current working directory:
+
+```
+liberty-lens-output/<country>--<topic>--<YYYY-MM-DD>/
+├── analysis.md
+├── analyst-*.md
+├── x.md
+├── youtube.script.md
+├── youtube.video-prompts.md
+├── youtube.thumbnail-prompt.txt
+├── ... (one file or set per platform you chose)
+```
+
+Re-running the analysis on the same country prompts you to reuse, refresh, or run a fresh analysis. Re-using a prior analysis skips straight to the social-content offer.
+
+AI prompts in the saved files are tool-agnostic — paste them into Sora, Veo, Runway, Pika, Kling, DALL-E, Midjourney, Stable Diffusion, Imagen, Flux, or any equivalent tool.
+
 ## What it analyses
 
 - Budgets and budget measures.

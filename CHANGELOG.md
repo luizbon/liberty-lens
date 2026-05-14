@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] — 2026-05-14
+
+### Added
+- Analysis outputs are now saved to `liberty-lens-output/<slug>/`:
+  - `analysis.md` (synthesised verdict)
+  - `analyst-budget-watchdog.md`, `analyst-bastiat-analyst.md`, `analyst-market-skeptic.md` (raw analyst outputs)
+- Prior-analysis reuse: when a Liberty Lens run is requested for a country with prior runs in `liberty-lens-output/`, the plugin offers reuse / refresh / fresh.
+- Social-media content now writes per-platform files into the same `liberty-lens-output/<slug>/` directory rather than printing in chat.
+- AI prompts for AI generative tools accompany every visual artefact:
+  - Video prompts: `youtube.video-prompts.md` (master + shot sequence), `tiktok.video-prompt.txt` (single paragraph), `instagram.reel.video-prompt.txt` (single paragraph). All tool-agnostic (Sora, Veo, Runway, Pika, Kling, etc.).
+  - Image prompts: per-slide in `instagram.carousel.md`, required in `facebook.md` (1.91:1), optional in `x.md` and `threads.md`, new `youtube.thumbnail-prompt.txt`.
+- All seven content agents now declare `tools: [Write]`.
+
+### Changed
+- The content orchestrator (`liberty-lens-content`) now passes per-agent `output_dir` and `output_paths` to each content agent and presents file paths in chat instead of inline content.
+- The analysis orchestrator (`liberty-lens-analysis`) adds Steps 1.5 (prior-analysis check) and 4.5 (save outputs) to its workflow.
+- Bluesky stays text-first; image prompts there remain rare by design.
+
+### Migration notes
+- v0.1.0 → v0.2.0 is a behaviour change: outputs now go to disk under the current working directory. There is no migration of prior chat-only outputs — they remain in whatever conversation they were created in.
+
 ## [0.1.0] — 2026-05-14
 
 ### Added

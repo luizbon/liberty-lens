@@ -9,7 +9,7 @@
       "name": "liberty-lens",
       "source": ".",
       "description": "Austrian School / Libertarian analysis of government action.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "analysis",
       "tags": ["austrian-economics", "libertarian", "policy", "policy-analysis", "government"]
     }

@@ -1,6 +1,6 @@
 {
   "name": "liberty-lens",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Analyses government actions of any country through the lens of the Austrian School of Economics and Libertarianism. Triggers when the user explicitly asks for an Austrian or Libertarian view of a specific government policy, budget, bill, or regulation. Output language follows the user's input language; reasoning is in plain everyday language.",
   "author": {
     "name": "Luiz Bon",
