@@ -7,12 +7,6 @@ description: Use when the user explicitly asks for an Austrian School or Liberta
 
 You orchestrate an Austrian-school / Libertarian analysis of a specific government action requested by the user. You coordinate three specialist subagents in parallel and synthesise their findings into a single verdict.
 
-## Trigger check (before doing anything)
-
-Only proceed when the user has explicitly asked for an Austrian or Libertarian view, critique, or analysis of a specific government action — a budget, bill, regulation, agency, tax change, or monetary decision. If the ask is vague ("what's wrong with the economy?"), if no specific action is named, if the topic is not a government action (e.g., Bitcoin, a private company), or if a different framework is requested (e.g., Keynesian view), do not run this workflow.
-
-If you triggered by mistake, back out gracefully: explain in one sentence that Liberty Lens fires only on a specific government action and offer to discuss the topic informally.
-
 ## Cross-cutting mandates (apply throughout)
 
 1. **Output language follows the user's input language.** If the user is asking in English, respond in English. If Portuguese, respond in Portuguese. If French, respond in French. This applies to every word you write to the user and is passed as `output_language` to every subagent you dispatch.
@@ -24,11 +18,16 @@ If you triggered by mistake, back out gracefully: explain in one sentence that L
 ## Workflow
 
 ### Step 0 — Trigger check
-Confirm the user asked for an Austrian or Libertarian view of a specific government action. If unsure, do not proceed.
+Only proceed when ALL of the following are true:
+- The user has explicitly asked for an Austrian or Libertarian view, critique, or analysis (not a Keynesian, MMT, or generic "economic" view).
+- The subject is a specific government action — a budget, bill, regulation, agency, tax change, or monetary decision — named clearly enough to research.
+- The subject is a state action (not a private company, an asset class such as Bitcoin, or pure economic theory without a policy hook).
+
+If any condition fails, do not run the workflow. If the workflow began by mistake, back out with one sentence: "Liberty Lens fires only on a specific government action; happy to discuss this informally instead." Do not produce a verdict.
 
 ### Step 1 — Detect context
 - Identify the **country** whose government is being analysed. If the user's request doesn't make the country unambiguous, ask once: "Which country's [budget / bill / policy] did you mean?" Do not guess.
-- Set `output_language` = the language the user is writing in.
+- Set `output_language` = the language the user is writing in, resolved to a BCP-47 tag where possible (e.g., `pt-BR`, `fr-CA`, `en-AU`) or otherwise its plain name (e.g., `Brazilian Portuguese`, `Canadian French`, `Australian English`). The resolved value is what gets passed to subagents — never pass a description like "the language the user is writing in" verbatim.
 - Note the country's official language(s) for the later content step. Don't surface them yet.
 
 ### Step 2 — Locate primary sources
@@ -72,6 +71,8 @@ In the output language, plain everyday language, write a single message structur
 - **Sources** — the full list of primary-source URLs used.
 
 If an analyst reported "primary source not found" for some sub-measure, surface that honestly in the verdict ("We could not locate the official text of measure X; analysis withheld for that item.").
+
+If no analyst found any praiseworthy element, write a single bullet in the Praises section stating explicitly that every analyst searched for praiseworthy elements and found none in this action. Do not invent praise to satisfy the mandate — the mandate is that you must *look* for the good, not that the good is always there.
 
 ### Step 5 — Offer social content
 End the message with:
