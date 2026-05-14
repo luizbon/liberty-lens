@@ -1,6 +1,6 @@
 ---
 name: time-preference
-description: Use when applying the Austrian concept of Time Preference to evaluate a government policy, when assessing debt-funded spending or monetary policy effects on saving and capital, or when an analyst agent dispatched by Liberty Lens needs the canonical reasoning checklist for time preference.
+description: Use when applying the Austrian concept of Time Preference to evaluate a government policy, when assessing debt-funded spending and how a policy shifts saving rates, real returns to saving, or inter-temporal capital accumulation, or when an analyst agent dispatched by Liberty Lens needs the canonical reasoning checklist for time preference. For sector-level malinvestment caused by distorted credit, use the `malinvestment` skill instead.
 ---
 
 # Time Preference
@@ -17,7 +17,7 @@ People prefer goods now to goods later. How strongly they prefer "now" sets the 
 1. Is the policy funded by current revenue or by debt (deferred taxation)?
 2. Who actually pays — present taxpayers, future taxpayers, holders of currency (via inflation)?
 3. Does it increase or decrease the capital pool available for productive private investment?
-4. Does it lower interest rates artificially, distorting the saving/investment balance?
+4. Does the policy reduce the real return to saving or penalise deferred consumption (e.g., negative real rates, inflationary erosion of savings, taxes on capital gains and interest)?
 5. What does the multi-year fiscal trajectory look like — does the cost compound?
 
 ## Praise check

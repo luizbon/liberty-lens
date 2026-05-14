@@ -1,6 +1,6 @@
 ---
 name: malinvestment
-description: Use when applying the Austrian concept of Malinvestment to evaluate a government policy, when assessing whether subsidies, mandates, or cheap credit are misdirecting resources, or when an analyst agent dispatched by Liberty Lens needs the canonical reasoning checklist for malinvestment.
+description: Use when applying the Austrian concept of Malinvestment to evaluate a government policy, when assessing sector-level resource misallocation caused by subsidies, mandates, or artificially cheap credit, or when an analyst agent dispatched by Liberty Lens needs the canonical reasoning checklist for malinvestment. For the upstream effect of policy on saving rates and inter-temporal capital allocation, use the `time-preference` skill instead.
 ---
 
 # Malinvestment
@@ -23,4 +23,4 @@ Malinvestment is investment that only makes sense because government distorted t
 Removing a subsidy, ending a mandate, raising interest rates back to market levels, allowing an artificial sector to contract — all align with restoring honest market signals.
 
 ## Output guidance
-Express findings in plain everyday language in the output language passed by the orchestrator. The first time "malinvestment" appears, follow it with a one-line everyday explanation (e.g., "investment that only makes sense because the government made the numbers look better than they are").
+Express findings in plain everyday language in the output language passed by the orchestrator. The first time "malinvestment" appears, follow it with a one-line everyday explanation (e.g., "a project that only gets built because the government picked up half the bill — and falls apart when the help stops"). Use concrete everyday analogies.
