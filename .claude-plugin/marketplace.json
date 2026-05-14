@@ -1,0 +1,17 @@
+{
+  "name": "liberty-lens",
+  "owner": {
+    "name": "Luiz Bon",
+    "url": "https://github.com/luizbon"
+  },
+  "plugins": [
+    {
+      "name": "liberty-lens",
+      "source": ".",
+      "description": "Austrian School / Libertarian analysis of government action.",
+      "version": "0.1.0",
+      "category": "analysis",
+      "tags": ["austrian-economics", "libertarian", "policy", "government"]
+    }
+  ]
+}
