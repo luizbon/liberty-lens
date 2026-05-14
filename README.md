@@ -1,0 +1,78 @@
+# Liberty Lens — Claude Code Plugin
+
+Liberty Lens is a Claude Code plugin that analyses government actions of any country through the lens of the Austrian School of Economics and Libertarianism. It triggers automatically when you explicitly ask for an Austrian or Libertarian view of a specific government policy, budget, bill, regulation, or monetary decision.
+
+- **No slash command.** Skills activate when your message asks for the analysis.
+- **Output in your language.** The analysis is written in whichever language you used to ask.
+- **Plain everyday language.** Designed for ordinary readers, not economists.
+- **Primary sources only.** Every claim cites the original government document.
+- **Balanced.** Praises what aligns with Austrian principles; criticises what does not.
+
+## Install
+
+```
+/plugin marketplace add luizbon/liberty-lens
+/plugin install liberty-lens@liberty-lens
+```
+
+## How to use
+
+Just ask. Examples:
+
+- "Give me an Austrian School view of the 2026-27 Australian Federal Budget."
+- "Me dá uma visão libertária da nova lei de regulação de aplicativos de transporte no Brasil."
+- "Apply the Austrian lens to the UK Online Safety Act 2023."
+
+The plugin will:
+
+1. Identify the country (asks once if ambiguous).
+2. Fetch the primary government documents.
+3. Run three specialist analyses in parallel — fiscal/monetary impact, opportunity cost, and regulatory/knowledge-problem effects.
+4. Return a verdict with Praises, Criticisms grouped by Austrian principle, and a Sources list.
+5. Offer to generate social-media content for any of seven platforms.
+
+If you then say yes and name platforms — YouTube, X, TikTok, Instagram, Threads, Bluesky, Facebook — the plugin produces per-platform content in your chosen language(s).
+
+## What it analyses
+
+- Budgets and budget measures.
+- Bills, acts, and regulations.
+- Monetary policy decisions.
+- Tax changes.
+- New agencies or expanded compliance regimes.
+
+## What it does NOT do
+
+- It does not fire on generic economics questions ("Why is inflation bad?").
+- It does not fire on non-government topics ("What's the Austrian view of Bitcoin?").
+- It does not fire when a different framework is requested ("Keynesian view of the budget").
+
+## Components
+
+| Type | Name | Purpose |
+|---|---|---|
+| Skill | `liberty-lens-analysis` | Entry-point orchestrator. |
+| Skill | `liberty-lens-content` | Social-content orchestrator. |
+| Skill | `non-aggression-principle` | NAP reasoning checklist. |
+| Skill | `knowledge-problem` | Hayekian reasoning checklist. |
+| Skill | `seen-vs-unseen` | Bastiat reasoning checklist. |
+| Skill | `time-preference` | Capital and debt reasoning checklist. |
+| Skill | `malinvestment` | Distortion-driven misallocation checklist. |
+| Agent | `budget-watchdog` | Fiscal / monetary analyst. |
+| Agent | `bastiat-analyst` | Seen-vs-Unseen analyst. |
+| Agent | `market-skeptic` | Regulatory / knowledge-problem analyst. |
+| Agent | `youtube-scripter` | YouTube script content. |
+| Agent | `x-threader` | X thread content. |
+| Agent | `tiktok-creator` | TikTok short-form content. |
+| Agent | `instagram-designer` | Instagram carousel + Reel content. |
+| Agent | `threads-writer` | Threads post content. |
+| Agent | `bluesky-poster` | Bluesky skeets content. |
+| Agent | `facebook-author` | Facebook long-form content. |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+## Contributing
+
+Issues and PRs welcome. Manual test cases live in [`tests/triggers.md`](tests/triggers.md); please add new cases when you add new behaviour.
