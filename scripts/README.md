@@ -1,17 +1,19 @@
 # Liberty Lens — Video Generation Scripts
 
-These scripts turn the `.video-prompts.md` files saved under `liberty-lens-output/<slug>/` into real `.mp4` videos on Apple Silicon, using [`mlx-video`](https://github.com/Blaizzy/mlx-video).
+These scripts turn the `.video-prompts.md` and `.script.md` files saved under `liberty-lens-output/<slug>/` into real `.mp4` videos with AI-generated narration and music. They run locally on Apple Silicon using [`mlx-video`](https://github.com/Blaizzy/mlx-video) for visuals, [Bark](https://github.com/suno-ai/bark) for narration, and [Audiocraft MusicGen](https://github.com/facebookresearch/audiocraft) for music. The plugin itself never runs these scripts. They are user-initiated.
 
-The plugin itself never runs these scripts. They are user-initiated.
+Easier path: install everything and ask Claude Code to run them via the `liberty-lens-video` skill — it auto-detects renderable platforms and orchestrates the renders for you.
 
 ## Requirements
 
 - macOS with Apple Silicon (M-series).
 - Python ≥ 3.11.
-- `ffmpeg` on PATH (for stitching the 8-second clips together): `brew install ffmpeg`.
+- `ffmpeg`: `brew install ffmpeg`.
 - `mlx-video`: `pip install git+https://github.com/Blaizzy/mlx-video.git`
+- `bark`: `pip install git+https://github.com/suno-ai/bark.git scipy`
+- `audiocraft`: `pip install audiocraft`
 
-For the `wan-2` backend you also need converted Wan2.2 MLX weights — see the [mlx-video Wan README](https://github.com/Blaizzy/mlx-video/tree/main/mlx_video/models/wan_2). The `ltx-2` backend (default) pulls weights from HuggingFace automatically on first run.
+First-time runs of `bark` and `audiocraft` download multi-GB model weights to the HuggingFace cache.
 
 ## Workflow
 
@@ -25,15 +27,26 @@ python scripts/generate_video.py \
 
 This will:
 
-1. Parse `tiktok.video-prompts.md` from the directory.
-2. Generate one 8-second clip per shot under `clips/tiktok/shot-NN.mp4` using `mlx-video` LTX-2.
-3. Stitch all clips into `tiktok.video.mp4` in the same directory.
+1. Parse `tiktok.video-prompts.md` and `tiktok.script.md`.
+2. Generate one 8-second silent clip per shot using `mlx-video` LTX-2 (default).
+3. Stitch the silent clips into `<platform>.video.no-audio.mp4`.
+4. Generate per-shot narration WAVs with Bark, aligned to shot start times.
+5. Generate one music WAV with Audiocraft MusicGen and loop it to cover the video.
+6. Mix silent video + narration (0 dB) + music (platform-specific dB) with `ffmpeg` into `tiktok.video.mp4` in the same directory.
 
 `--platform` accepts `tiktok`, `instagram-reel`, `youtube`.
 
-### Non-default language
+### Per-platform mix defaults
 
-If the content was generated in a non-default language, pass `--lang`:
+| Platform | Music level | Narration |
+|---|---|---|
+| tiktok | −10 dB | 0 dB |
+| instagram-reel | −10 dB | 0 dB |
+| youtube | −20 dB | 0 dB |
+
+Override per-render with `--music-volume DB` (negative dB = quieter).
+
+### Non-default language
 
 ```
 python scripts/generate_video.py \
@@ -42,7 +55,15 @@ python scripts/generate_video.py \
     --lang fr-CA
 ```
 
-### Wan2.2 backend (higher quality, slower)
+Bark picks a voice preset matching the language prefix; override with `--voice-preset v2/en_speaker_2` (or any Bark preset).
+
+### Skip parts of the pipeline
+
+- `--no-narration` — skip Bark entirely (silent + music only).
+- `--no-music` — skip MusicGen entirely (silent + narration only).
+- Pass both for a silent video.
+
+### Wan2.2 backend (higher quality visuals, slower, needs converted weights)
 
 ```
 python scripts/generate_video.py \
@@ -58,24 +79,45 @@ python scripts/generate_video.py \
 python scripts/generate_video.py --dir <output_dir> --platform tiktok --dry-run
 ```
 
-Prints the commands without invoking `mlx-video` or `ffmpeg`. Useful for verifying parsing.
+Prints the planned commands for each step without invoking the heavy AI tools.
 
 ## Defaults
 
 - Frames per clip: 193 (8 seconds at 24 fps, 4n+1 form).
 - Resolution: 9:16 = 576×1024 (TikTok / Reel), 16:9 = 1024×576 (YouTube).
 - Backend: `ltx-2` distilled (fastest).
-- Seed: `--seed-base 42` + shot number per shot, for reproducibility.
+- Bark voice presets:
+
+  | BCP-47 prefix | Preset |
+  |---|---|
+  | en | `v2/en_speaker_6` |
+  | pt | `v2/pt_speaker_3` |
+  | fr | `v2/fr_speaker_3` |
+  | es | `v2/es_speaker_4` |
+  | de | `v2/de_speaker_3` |
+  | ja | `v2/ja_speaker_3` |
+  | zh | `v2/zh_speaker_3` |
+  | ko | `v2/ko_speaker_3` |
+
+- MusicGen model: `facebook/musicgen-small` (~1 GB).
+- Seed: `--seed-base 42` + shot number per shot, for reproducible visuals.
 
 ## Scripts
 
-- `parse_prompts.py` — pure parser for `.video-prompts.md` files; can be invoked standalone for inspection.
-- `generate_clip.py` — wraps a single `mlx-video` call.
-- `generate_video.py` — orchestrates `generate_clip.py` per shot and stitches the result.
+- `parse_prompts.py` — parser for `.video-prompts.md` (header, master prompt, music prompt, shots).
+- `parse_script.py` — parser for `.script.md` (per-shot Narration / On-screen text / Direction).
+- `generate_clip.py` — single `mlx-video` call (LTX-2 or Wan2.2).
+- `generate_narration.py` — Bark TTS wrapper, one WAV per shot.
+- `generate_music.py` — MusicGen wrapper, one WAV for the whole video.
+- `generate_video.py` — orchestrates everything plus `ffmpeg` muxing.
 
 ## Troubleshooting
 
-- **`No module named mlx_video`** — install with `pip install git+https://github.com/Blaizzy/mlx-video.git`.
+- **`No module named mlx_video`** — `pip install git+https://github.com/Blaizzy/mlx-video.git`.
+- **`No module named bark` / `from bark import ...`** — `pip install git+https://github.com/suno-ai/bark.git scipy`.
+- **`No module named audiocraft`** — `pip install audiocraft`.
 - **`ffmpeg not on PATH`** — `brew install ffmpeg`.
-- **Out of memory on a 16 GB Mac** — try `--ltx-pipeline distilled` (default) and `--backend ltx-2`; the dev pipelines and Wan2.2 require significantly more memory.
-- **Black or distorted clips** — re-run with a different `--seed-base` value, or switch `--backend wan-2` for higher fidelity if you have the weights and memory.
+- **Out of memory** — `--backend ltx-2` and `--music-model facebook/musicgen-small` (defaults). The dev pipelines and Wan2.2 require significantly more memory.
+- **Bark narration is too long for an 8 s clip** — the agent's per-shot Narration field is the lever; trim spoken text in the saved `.script.md` and re-run.
+- **Music sounds wrong** — edit the `## Music prompt` block in `.video-prompts.md` and re-run. The block is one paragraph for MusicGen.
+- **`liberty-lens-video` skill not firing** — that's intentional: it only fires on an explicit request to render the actual videos (not on the content offer).

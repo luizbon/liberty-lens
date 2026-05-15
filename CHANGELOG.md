@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] — 2026-05-15
+
+### Added
+- **New skill `liberty-lens-video`** — orchestrates the local video-rendering pipeline. Triggers when the user explicitly asks to render, generate, create, produce, or make actual video files for a Liberty Lens analysis whose prompts and scripts have been saved.
+- **Narration via Bark** (`scripts/generate_narration.py`) — parses `Shot N:` blocks in `<platform>.script.md`, generates per-shot WAVs with a per-language default voice preset (overridable).
+- **Music via Audiocraft MusicGen** (`scripts/generate_music.py`) — reads the new `## Music prompt` block in `<platform>.video-prompts.md` and produces one WAV per video, looped with `ffmpeg` to cover the full duration.
+- **Per-platform mix defaults** — music at −10 dB under narration for TikTok and Instagram Reel; −20 dB for YouTube. Overridable via `--music-volume`.
+- **Structured script parser** (`scripts/parse_script.py`) for the new `Shot N: { Narration, On-screen text, Direction }` format.
+
+### Changed
+- The three video content agents (`tiktok-creator`, `instagram-designer`, `youtube-scripter`) emit:
+  - Structured `Shot N:` blocks with explicit `Narration:`, `On-screen text:`, and `Direction:` fields in the `.script.md` files.
+  - A new `## Music prompt — for MusicGen` block in the `.video-prompts.md` files, placed between `## Master prompt` and `## Shot 1`.
+- `scripts/generate_video.py` is now a full A/V pipeline: silent clips (`mlx-video`) → narration (Bark) → music (MusicGen, looped) → `ffmpeg` mux with per-platform mix levels. New flags: `--no-narration`, `--no-music`, `--voice-preset`, `--music-model`, `--music-volume`.
+- `scripts/parse_prompts.py` now also extracts the Music prompt block.
+- Three layers documented explicitly: analysis / content (prompts) / video-rendering (`.mp4`). The content agents stay tool-agnostic; the new skill + scripts handle the actual rendering.
+
+### Migration notes
+- v0.3.0 → v0.4.0 changes the structure of `.script.md` files. Old scripts (mixed `Shot N: <text>` lines) are still readable but won't be parsed by `generate_narration.py`. Re-run the content step to regenerate scripts in the new format.
+- Bark and Audiocraft are optional. Users who don't install them can pass `--no-narration --no-music` to render silent videos, or skip the new skill entirely.
+- The `liberty-lens-video` skill is opt-in: it only fires on an explicit "render/generate/make the actual videos" ask, not on the content offer.
+
 ## [0.3.0] — 2026-05-15
 
 ### Added

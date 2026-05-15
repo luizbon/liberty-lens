@@ -40,11 +40,11 @@ liberty-lens-output/<country>--<topic>--<YYYY-MM-DD>/
 ├── analysis.md
 ├── analyst-*.md
 ├── x.md
-├── youtube.script.md
-├── youtube.video-prompts.md          # master + numbered 8s shot prompts
+├── youtube.script.md                 # structured: Shot N { Narration, On-screen text, Direction }
+├── youtube.video-prompts.md          # master + music + numbered 8s shot prompts
 ├── youtube.thumbnail-prompt.txt
-├── tiktok.script.md
-├── tiktok.video-prompts.md           # master + 4–8 numbered 8s shot prompts
+├── tiktok.script.md                  # structured per-shot blocks
+├── tiktok.video-prompts.md           # master + music + 4–8 8s shot prompts
 ├── ... (one file or set per platform you chose)
 ```
 
@@ -53,6 +53,8 @@ Re-running the analysis on the same country prompts you to reuse, refresh, or ru
 AI prompts in the saved files are tool-agnostic — paste them into Sora, Veo, Runway, Pika, Kling, DALL-E, Midjourney, Stable Diffusion, Imagen, Flux, or any equivalent tool.
 
 **Generating the actual videos.** The plugin produces *prompts*; an optional `scripts/` directory turns them into `.mp4` files using [`mlx-video`](https://github.com/Blaizzy/mlx-video) on Apple Silicon. See [`scripts/README.md`](scripts/README.md) for the workflow: install `mlx-video` + `ffmpeg`, then run `python scripts/generate_video.py --dir <output_dir> --platform tiktok` (or `instagram-reel`, `youtube`).
+
+**Narration and music.** v0.4.0 adds [Bark](https://github.com/suno-ai/bark) for narration (read from the structured `Shot N: { Narration: ... }` fields in `.script.md`) and [Audiocraft MusicGen](https://github.com/facebookresearch/audiocraft) for background music (from the `## Music prompt` block in `.video-prompts.md`). Per-platform mix defaults: music at −10 dB for TikTok and Reels, −20 dB for YouTube. To render the full pipeline, ask Claude Code to run the new `liberty-lens-video` skill (it triggers on phrases like "render the videos", "make the actual videos"), or invoke `python scripts/generate_video.py --dir <output_dir> --platform tiktok` directly.
 
 ## What it analyses
 
