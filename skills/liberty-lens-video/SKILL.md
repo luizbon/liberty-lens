@@ -51,16 +51,19 @@ This skill produces no Austrian-school analysis itself; the four primary-source/
 - If the user wants a subset, honour that.
 
 ### Step 3 — Verify dependencies
-Use `Bash` to check:
+Use `Bash` to check each dependency separately so a single failure is identifiable:
 
 ```
-which ffmpeg && python3 -c "import mlx_video" 2>&1 && python3 -c "from bark import generate_audio" 2>&1 && python3 -c "from audiocraft.models import MusicGen" 2>&1
+which ffmpeg
+python3 -c "import mlx_video" 2>&1
+python3 -c "from mlx_audio.tts.utils import load_model" 2>&1
+python3 -c "from transformers import MusicgenForConditionalGeneration" 2>&1
 ```
 
 - If `ffmpeg` is missing, tell the user `brew install ffmpeg` and stop.
 - If `mlx-video` is missing, tell the user `pip install git+https://github.com/Blaizzy/mlx-video.git` and stop.
-- If `bark` is missing, tell the user `pip install git+https://github.com/suno-ai/bark.git` and offer to render with `--no-narration` instead. Wait for the user's answer.
-- If `audiocraft` is missing, tell the user `pip install audiocraft` and offer to render with `--no-music` instead. Wait for the user's answer.
+- If `mlx-audio` is missing, tell the user `pip install mlx-audio` and offer to render with `--no-narration` instead. Wait for the user's answer.
+- If `transformers` (or `torch`) is missing, tell the user `pip install transformers torch scipy` and offer to render with `--no-music` instead. Wait for the user's answer.
 
 ### Step 4 — Render each (platform, lang) in sequence
 Before kicking off the renders, estimate total duration and surface a warning for slow ones.
@@ -97,7 +100,7 @@ Group results:
 - `<output_dir>/youtube.video.mp4` — <duration>
 
 ## Skipped or failed
-- `<output_dir>/instagram-reel.video.mp4` — skipped: bark not installed
+- `<output_dir>/instagram-reel.video.mp4` — skipped: mlx-audio not installed
 ```
 
 End with one sentence reminding the user that the rendered videos use AI-generated visuals, narration, and music; quality varies by model, prompt, and tool version.
