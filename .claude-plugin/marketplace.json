@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "liberty-lens",
-      "source": ".",
+      "source": "./",
       "description": "Austrian School / Libertarian analysis of government action.",
       "version": "0.6.0",
       "category": "analysis",
