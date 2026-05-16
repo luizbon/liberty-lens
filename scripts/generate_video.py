@@ -132,25 +132,6 @@ def concat_narration(narration_dir: Path, num_shots: int, output: Path) -> None:
     subprocess.run(cmd, check=True)
 
 
-def loop_music(music_in: Path, target_duration_s: int, output: Path) -> None:
-    """Loop the music track to cover the target duration (no-op if already long enough)."""
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-stream_loop",
-        "-1",
-        "-i",
-        str(music_in),
-        "-t",
-        str(target_duration_s),
-        "-c",
-        "copy",
-        str(output),
-    ]
-    print(f"Running: {shlex.join(cmd)}", file=sys.stderr)
-    subprocess.run(cmd, check=True)
-
-
 def mux_av(*, silent_video: Path, narration: Path | None, music: Path | None, music_db: float, output: Path) -> None:
     """Combine silent video with narration and music tracks."""
     cmd = ["ffmpeg", "-y", "-i", str(silent_video)]
@@ -323,17 +304,17 @@ def main() -> int:
                 if not args.dry_run:
                     concat_narration(narration_dir, len(parsed.shots), narration_track)
 
-    # Music step.
+    # Music step (v0.5.0: generate_music.py emits exact-duration output via continuation).
     music_track: Path | None = None
     if not args.no_music:
-        music_raw = clip_dir / "music.raw.wav"
+        music_out = clip_dir / "music.full.wav"
         music_cmd = [
             sys.executable,
             str(here / "generate_music.py"),
             "--prompts",
             str(prompts_path),
             "--output",
-            str(music_raw),
+            str(music_out),
             "--duration",
             str(total_duration_s),
             "--model",
@@ -344,10 +325,12 @@ def main() -> int:
         print("--- Music ---", file=sys.stderr)
         result = subprocess.run(music_cmd, check=False)
         if result.returncode != 0:
-            print(f"Music step failed (exit {result.returncode}); continuing without music.", file=sys.stderr)
-        elif not args.dry_run and music_raw.exists():
-            music_track = clip_dir / "music.full.wav"
-            loop_music(music_raw, total_duration_s, music_track)
+            print(
+                f"Music step failed (exit {result.returncode}); continuing without music.",
+                file=sys.stderr,
+            )
+        elif not args.dry_run and music_out.exists():
+            music_track = music_out
 
     # Final mux.
     output_name = (
