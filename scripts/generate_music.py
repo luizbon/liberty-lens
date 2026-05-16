@@ -192,24 +192,67 @@ def main() -> int:
     try:
         import numpy as np  # noqa: F401  (used inside the helpers)
         import torch
-        from audiocraft.models import MusicGen
         from scipy.io.wavfile import write as write_wav
+        from transformers import AutoProcessor, MusicgenForConditionalGeneration
     except ImportError:
         print(
-            "Audiocraft + scipy + torch required. Install with:\n"
-            "  pip install audiocraft scipy",
+            "transformers + torch + scipy required. Install with:\n"
+            "  pip install transformers torch scipy",
             file=sys.stderr,
         )
         return 2
 
-    print(f"Loading MusicGen model: {args.model}", file=sys.stderr)
-    model = MusicGen.get_pretrained(args.model)
+    device = (
+        "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
+    )
+    print(f"Loading MusicGen model: {args.model} (device: {device})", file=sys.stderr)
+    processor = AutoProcessor.from_pretrained(args.model)
+    model = MusicgenForConditionalGeneration.from_pretrained(args.model).to(device)
+    sr = int(model.config.audio_encoder.sampling_rate)
 
-    sr = model.sample_rate
+    # transformers MusicGen generates ~50 tokens per second of audio.
+    TOKENS_PER_SECOND = 50
 
     # Set initial seed for reproducibility.
     torch.manual_seed(args.seed)
     random.seed(args.seed)
+
+    def _generate_text(seconds: int) -> "np.ndarray":
+        inputs = processor(
+            text=[parsed.music_prompt],
+            padding=True,
+            return_tensors="pt",
+        )
+        inputs = {k: v.to(device) for k, v in inputs.items()}
+        audio_values = model.generate(
+            **inputs,
+            do_sample=True,
+            max_new_tokens=int(seconds * TOKENS_PER_SECOND),
+        )
+        # Shape: (batch, channels, samples). Take batch 0.
+        return audio_values[0].cpu().numpy()
+
+    def _generate_continuation(seed_audio: "np.ndarray", seconds: int) -> "np.ndarray":
+        # seed_audio shape: (channels, samples) at `sr` Hz.
+        # transformers expects (batch, channels, samples) or (channels, samples) depending on version.
+        seed_tensor = torch.from_numpy(seed_audio).to(device)
+        if seed_tensor.ndim == 2:
+            seed_tensor = seed_tensor.unsqueeze(0)  # (1, channels, samples)
+        inputs = processor(
+            audio=seed_tensor.cpu().numpy(),
+            sampling_rate=sr,
+            text=[parsed.music_prompt],
+            padding=True,
+            return_tensors="pt",
+        )
+        inputs = {k: v.to(device) for k, v in inputs.items()}
+        audio_values = model.generate(
+            **inputs,
+            do_sample=True,
+            max_new_tokens=int(seconds * TOKENS_PER_SECOND),
+        )
+        # Output INCLUDES the seed audio at the start; caller trims it.
+        return audio_values[0].cpu().numpy()
 
     music: "np.ndarray | None" = None
     n_cont_so_far = 0
@@ -220,28 +263,24 @@ def main() -> int:
             f"--- Segment {i + 1}/{len(plan)} ({kind}) ---",
             file=sys.stderr,
         )
-        model.set_generation_params(duration=SEGMENT_S)
 
         if kind == "initial":
-            wav = model.generate([parsed.music_prompt])[0].cpu().numpy()
-            segment_audio = wav  # 30 s
+            segment_audio = _generate_text(SEGMENT_S)
         elif kind == "reanchor":
-            # Fresh generate with a different seed.
             torch.manual_seed(args.seed + i)
-            wav = model.generate([parsed.music_prompt])[0].cpu().numpy()
-            segment_audio = wav  # 30 s
+            segment_audio = _generate_text(SEGMENT_S)
         elif kind == "continuation":
             n_cont_so_far += 1
             assert music is not None
             seed_samples = args.overlap_seconds * sr
-            seed_tensor = torch.from_numpy(music[..., -seed_samples:]).unsqueeze(0).to("cpu")
-            full = model.generate_continuation(
-                prompt=seed_tensor,
-                prompt_sample_rate=sr,
-                descriptions=[parsed.music_prompt],
-            )[0].cpu().numpy()
-            # Trim the leading overlap (the seed we already had).
-            segment_audio = full[..., seed_samples:]
+            seed_audio = music[..., -seed_samples:]
+            full = _generate_continuation(seed_audio, SEGMENT_S)
+            # Trim the leading overlap (which is the seed we already have).
+            if full.shape[-1] >= seed_samples:
+                segment_audio = full[..., seed_samples:]
+            else:
+                # Defensive: if the model returned less than expected, take whatever new content exists.
+                segment_audio = full
         else:
             raise AssertionError(f"unknown segment kind: {kind}")
 
