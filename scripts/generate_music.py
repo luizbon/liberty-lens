@@ -1,9 +1,9 @@
-"""Generate background music for a Liberty Lens video using Audiocraft MusicGen.
+"""Generate background music for a Liberty Lens video using transformers MusicGen.
 
-v0.5.0 — chains `MusicGen.generate_continuation` calls so the output matches
-the requested duration without loop seams. Periodically re-anchors with a fresh
-generation to fight long-form coherence drift; crossfades at segment boundaries;
-applies short start/end fades.
+v0.6.0 — backend is `transformers.MusicgenForConditionalGeneration` (was Audiocraft
+in v0.5.x). Chains continuation calls so the output matches the requested duration
+without loop seams; periodically re-anchors with a fresh generation to fight long-form
+coherence drift; crossfades at segment boundaries; applies short start/end fades.
 
 Usage:
     python scripts/generate_music.py \\
@@ -128,7 +128,7 @@ def main() -> int:
     ap.add_argument("--fade-in-seconds", type=float, default=DEFAULT_FADE_IN_S)
     ap.add_argument("--fade-out-seconds", type=float, default=DEFAULT_FADE_OUT_S)
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED, help="Random seed for reproducibility")
-    ap.add_argument("--dry-run", action="store_true", help="Print the segment plan, do not load Audiocraft or write the file")
+    ap.add_argument("--dry-run", action="store_true", help="Print the segment plan, do not load transformers/MusicGen or write the file")
     args = ap.parse_args()
 
     if not args.prompts.exists():
