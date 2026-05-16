@@ -63,6 +63,19 @@ which ffmpeg && python3 -c "import mlx_video" 2>&1 && python3 -c "from bark impo
 - If `audiocraft` is missing, tell the user `pip install audiocraft` and offer to render with `--no-music` instead. Wait for the user's answer.
 
 ### Step 4 — Render each (platform, lang) in sequence
+Before kicking off the renders, estimate total duration and surface a warning for slow ones.
+
+For each `(platform, lang)` pair you'll render:
+- Count `## Shot \d+` headings in the corresponding `.video-prompts.md` via `Bash` (`grep -cE '^## Shot [0-9]+' <path>`).
+- Total video duration in seconds = `shot_count × 8`.
+- Music segments = `1 + max(0, ceil((total - 30) / 25))`. Each segment takes ~30–90 s on M-series Macs; budget more for `musicgen-medium` or `musicgen-large`.
+
+If any pair's video duration > 60 s OR music segments > 2, surface a one-line warning:
+
+> "This render will produce ~`<total_s>`s of video. Music generation alone needs `<music_segments>` MusicGen calls (~`<low>`–`<high>` minutes on Apple Silicon). Total wall time per platform: roughly `<estimate>` minutes. Continue?"
+
+Wait for the user's "yes" before proceeding. For short videos (≤ 60 s, ≤ 2 segments), proceed silently.
+
 For each pair, invoke the local script:
 
 ```
