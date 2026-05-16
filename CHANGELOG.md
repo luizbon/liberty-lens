@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] — 2026-05-17
+
+### Changed
+- **Narration backend swap: Bark → mlx-audio (Kokoro).** `scripts/generate_narration.py` now uses `mlx-audio` with the Kokoro-82M model by default. Native MLX (no PyTorch dependency for narration), single install: `pip install mlx-audio scipy`. Same author as `mlx-video`. Per-language voice mapping updated to Kokoro voices (see `scripts/README.md`).
+- **Music backend swap: audiocraft → transformers.** `scripts/generate_music.py` now uses the `transformers` library's `MusicgenForConditionalGeneration` instead of `audiocraft.models.MusicGen`. Same MusicGen model weights, much cleaner dependency tree (no xformers/triton/macOS issues). Single install: `pip install transformers torch scipy`. Uses Apple Silicon MPS automatically.
+- The continuation + re-anchor + crossfade + fades algorithm from v0.5.0 is preserved; only the underlying library calls change.
+- `liberty-lens-video` skill's dependency check updated to look for `mlx_audio` and `transformers` instead of `bark` and `audiocraft`.
+
+### Migration notes
+- v0.5.0 → v0.6.0 only changes which Python packages must be installed for audio. CLI flags for `generate_narration.py` and `generate_music.py` are backward-compatible (same `--voice`, `--model`, `--duration`, `--seed`, etc.); the meaning of `--voice` changes from Bark presets (e.g. `v2/en_speaker_6`) to Kokoro voices (e.g. `af_heart`). Existing prompt/script files on disk work unchanged.
+- If you previously installed `bark` or `audiocraft`, you can uninstall them — v0.6.0 ignores them entirely.
+- For languages Kokoro doesn't natively support (DE, KO, RU, AR, NL, PL, etc.), pass `--model mlx-community/chatterbox-fp16` (16 languages) or another multilingual mlx-audio model.
+
 ## [0.5.0] — 2026-05-16
 
 ### Added
