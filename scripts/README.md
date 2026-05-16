@@ -31,7 +31,7 @@ This will:
 2. Generate one 8-second silent clip per shot using `mlx-video` LTX-2 (default).
 3. Stitch the silent clips into `<platform>.video.no-audio.mp4`.
 4. Generate per-shot narration WAVs with Bark, aligned to shot start times.
-5. Generate one music WAV with Audiocraft MusicGen and loop it to cover the video.
+5. Generate one music WAV with Audiocraft MusicGen, chaining `generate_continuation` calls so the WAV matches the exact video duration (no looping). Periodic re-anchoring + crossfades keep long tracks coherent.
 6. Mix silent video + narration (0 dB) + music (platform-specific dB) with `ffmpeg` into `tiktok.video.mp4` in the same directory.
 
 `--platform` accepts `tiktok`, `instagram-reel`, `youtube`.
@@ -45,6 +45,24 @@ This will:
 | youtube | −20 dB | 0 dB |
 
 Override per-render with `--music-volume DB` (negative dB = quieter).
+
+### Music continuation (v0.5.0+)
+
+For videos longer than 30 s, `generate_music.py` chains `MusicGen.generate_continuation` calls to extend the track without seams. Each call adds ~25 s of new audio (the 30 s output minus a 5 s seed overlap from the previous segment). Every 6 continuation calls, a fresh re-anchor generation (different seed, same text prompt) is mixed in with a longer crossfade to prevent long-form drift.
+
+Tunables (passed to `generate_music.py` directly, not exposed at the `generate_video.py` level by default):
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--overlap-seconds` | 5 | Seed audio length for each continuation. |
+| `--crossfade-ms` | 50 | Crossfade at continuation boundaries. |
+| `--re-anchor-crossfade-ms` | 500 | Crossfade at re-anchor boundaries. |
+| `--re-anchor-every` | 6 | Re-anchor (fresh generation) every N continuation calls; 0 disables. |
+| `--fade-in-seconds` | 0.5 | Fade-in at the start of the track. |
+| `--fade-out-seconds` | 1.5 | Fade-out at the end of the track. |
+| `--seed` | 42 | Random seed; re-anchors use `seed + segment_index`. |
+
+Render cost: ~30–90 s per MusicGen call on M-series. Plan ahead for long YouTube videos.
 
 ### Non-default language
 

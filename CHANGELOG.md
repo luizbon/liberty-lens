@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] — 2026-05-16
+
+### Added
+- **MusicGen continuation** (`scripts/generate_music.py`) — chains `MusicGen.generate_continuation` calls so the output WAV matches the exact requested duration with no audible loop seams. 5 s seed overlap by default; configurable via `--overlap-seconds`.
+- **Periodic re-anchoring** — every 6 continuation calls (configurable via `--re-anchor-every N`, set to 0 to disable), generates a fresh segment with a different seed and crossfades it in. Fights long-form coherence drift on multi-minute videos.
+- **Crossfade between segments** — 50 ms at continuation boundaries; 500 ms at re-anchor boundaries (configurable via `--crossfade-ms` and `--re-anchor-crossfade-ms`).
+- **Start/end fades** — 0.5 s fade-in, 1.5 s fade-out on the final music track.
+- **Reproducible seed** — `--seed N` (default 42); each re-anchor uses `seed + segment_index`.
+- **Pre-render duration warning** in `liberty-lens-video` — for videos > 60 s or > 2 music segments, the skill surfaces a one-line estimate and asks the user to confirm before starting.
+
+### Changed
+- `generate_music.py` no longer caps output at 30 s. The `--duration` flag now accepts any value; the script chains segments under the hood.
+- `generate_video.py`'s music step is now a single subprocess call — no looping post-step. The `loop_music()` helper is **deleted**.
+- Dry-run output for `generate_music.py` now prints a per-segment plan (kind, new_seconds, crossfade_in_ms) so users can inspect the plan before paying the render cost.
+
+### Removed
+- `scripts/generate_video.py`'s `loop_music()` function and the post-music ffmpeg loop step. Music produced by `generate_music.py` is consumed directly.
+
+### Migration notes
+- v0.4.0 → v0.5.0 changes the music pipeline but not the file shapes saved by the content agents. Existing `<platform>.video-prompts.md` files (with their `## Music prompt` block) work unchanged.
+- If `audiocraft` is not installed, `generate_music.py` still exits with code 2 and a helpful install hint; pass `--no-music` to `generate_video.py` to render without music.
+- Render times grow roughly linearly with target duration (continuation is per-call; M-series ~30–90 s per call). For a 5-minute YouTube video, expect ~7–13 minutes of music generation. The `liberty-lens-video` skill warns before kicking off long renders.
+
 ## [0.4.0] — 2026-05-15
 
 ### Added
