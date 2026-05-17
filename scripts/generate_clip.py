@@ -53,7 +53,7 @@ def build_ltx2_command(
     cmd = [
         sys.executable,
         "-m",
-        "mlx_video.ltx_2.generate",
+        "mlx_video.models.ltx_2.generate",
         "--prompt",
         prompt,
         "--width",
@@ -64,7 +64,7 @@ def build_ltx2_command(
         str(num_frames),
         "--fps",
         str(fps),
-        "--output",
+        "--output-path",
         str(output),
     ]
     if seed is not None:
@@ -92,7 +92,7 @@ def build_wan2_command(
     cmd = [
         sys.executable,
         "-m",
-        "mlx_video.wan_2.generate",
+        "mlx_video.models.wan_2.generate",
         "--model-dir",
         str(model_dir),
         "--prompt",
