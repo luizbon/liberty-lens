@@ -7,8 +7,10 @@ Defaults match the resolution + frame-count table in v0.3.0 plan §Resolution ta
 Frame count for 8s @ 24 fps with the 4n+1 constraint is 193.
 
 Backends:
-- ltx-2 (default): fastest, distilled, runs `python -m mlx_video.ltx_2.generate`.
-- wan-2:           higher quality, requires `--model-dir` pointing to converted Wan2.2 weights.
+- ltx-2 (default): fastest, runs `python -m mlx_video.models.ltx_2.generate`.
+  Default model: `notapalindrome/ltx23-mlx-av-q4` (pre-converted q4 LTX-2.3,
+  ~3 GB, designed for fast inference on M-series).
+- wan-2:           higher quality, requires `--wan-model-dir` pointing to converted Wan2.2 weights.
 
 Usage:
     python scripts/generate_clip.py \
@@ -29,6 +31,7 @@ from pathlib import Path
 DEFAULT_FPS = 24
 DEFAULT_DURATION_S = 8
 DEFAULT_NUM_FRAMES = 193  # 4n+1 form, ~8s at 24fps
+DEFAULT_LTX_MODEL_REPO = "notapalindrome/ltx23-mlx-av-q4"  # pre-converted q4 LTX-2.3, fast on M-series
 
 ASPECT_DIMENSIONS = {
     "9:16": (576, 1024),
@@ -146,7 +149,11 @@ def main() -> int:
 
     # LTX-2 options
     ap.add_argument("--ltx-pipeline", help="LTX-2 pipeline: distilled | dev | dev-two-stage | dev-two-stage-hq")
-    ap.add_argument("--ltx-model-repo", help="LTX-2 HuggingFace model repo")
+    ap.add_argument(
+        "--ltx-model-repo",
+        default=DEFAULT_LTX_MODEL_REPO,
+        help=f"LTX-2 HuggingFace model repo (default: {DEFAULT_LTX_MODEL_REPO})",
+    )
 
     # Wan-2 options
     ap.add_argument("--wan-model-dir", type=Path, help="Path to converted Wan2.2 MLX model directory")

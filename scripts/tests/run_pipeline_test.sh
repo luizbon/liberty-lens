@@ -132,6 +132,7 @@ assert_contains "generate_clip.py uses mlx_video.models.ltx_2.generate" "${WORK_
 assert_contains "generate_clip.py uses --output-path flag" "${WORK_DIR}/generate_clip.out" '--output-path'
 assert_contains "generate_clip.py uses 576×1024 for 9:16" "${WORK_DIR}/generate_clip.out" '--width 576'
 assert_contains "generate_clip.py uses 193 frames by default" "${WORK_DIR}/generate_clip.out" '--num-frames 193'
+assert_contains "generate_clip.py uses notapalindrome/ltx23-mlx-av-q4 by default" "${WORK_DIR}/generate_clip.out" 'notapalindrome/ltx23-mlx-av-q4'
 
 # 4. generate_narration.py --dry-run — should map en (default) to af_heart.
 run_capture "${WORK_DIR}/generate_narration.out" python3 "${ROOT}/scripts/generate_narration.py" \

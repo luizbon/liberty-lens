@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.1] — 2026-05-18
+
+### Changed
+- **Default LTX video model: `notapalindrome/ltx23-mlx-av-q4`** (was: mlx-video's built-in default, `Lightricks/LTX-2`). The new default is a pre-converted q4 LTX-2.3 weights snapshot (~3 GB) designed for fast inference on M-series. Override via `--ltx-model-repo` (e.g. `--ltx-model-repo prince-canuma/LTX-2-dev` for higher-quality `dev` weights). Validation harness extended with a regression assertion for the new default.
+
 ## [0.6.0] — 2026-05-17
 
 ### Changed
