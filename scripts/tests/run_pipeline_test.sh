@@ -128,11 +128,12 @@ run_capture "${WORK_DIR}/generate_clip.out" python3 "${ROOT}/scripts/generate_cl
     --output "${WORK_DIR}/shot-01.mp4" \
     --dry-run
 assert_exit_zero "generate_clip.py --dry-run runs" $?
-assert_contains "generate_clip.py uses mlx_video.models.ltx_2.generate" "${WORK_DIR}/generate_clip.out" 'mlx_video.models.ltx_2.generate'
-assert_contains "generate_clip.py uses --output-path flag" "${WORK_DIR}/generate_clip.out" '--output-path'
+assert_contains "generate_clip.py invokes ltx-2-mlx CLI" "${WORK_DIR}/generate_clip.out" 'ltx-2-mlx generate'
+assert_contains "generate_clip.py uses --output flag (dgrauet style)" "${WORK_DIR}/generate_clip.out" '\-\-output'
 assert_contains "generate_clip.py uses 576×1024 for 9:16" "${WORK_DIR}/generate_clip.out" '--width 576'
-assert_contains "generate_clip.py uses 193 frames by default" "${WORK_DIR}/generate_clip.out" '--num-frames 193'
-assert_contains "generate_clip.py uses notapalindrome/ltx23-mlx-av-q4 by default" "${WORK_DIR}/generate_clip.out" 'notapalindrome/ltx23-mlx-av-q4'
+assert_contains "generate_clip.py uses 193 frames by default" "${WORK_DIR}/generate_clip.out" '--frames 193'
+assert_contains "generate_clip.py defaults to dgrauet/ltx-2.3-mlx-q4" "${WORK_DIR}/generate_clip.out" 'dgrauet/ltx-2.3-mlx-q4'
+assert_contains "generate_clip.py defaults to --distilled pipeline" "${WORK_DIR}/generate_clip.out" '--distilled'
 
 # 4. generate_narration.py --dry-run — should map en (default) to af_heart.
 run_capture "${WORK_DIR}/generate_narration.out" python3 "${ROOT}/scripts/generate_narration.py" \
@@ -215,21 +216,21 @@ if [ "${REAL_MODE}" -eq 1 ]; then
     cp "${WORK_DIR}/tiktok.video-prompts.md" "${REAL_DIR}/"
     cp "${WORK_DIR}/tiktok.script.md" "${REAL_DIR}/"
 
-    # 2a. mlx-video / generate_clip.py — produce a real 8s clip.
-    if has_python_module mlx_video; then
-        echo "  Running real mlx-video clip generation (may take 30-90s)..."
+    # 2a. ltx-2-mlx / generate_clip.py — produce a real 8s clip.
+    if command -v ltx-2-mlx >/dev/null 2>&1; then
+        echo "  Running real ltx-2-mlx clip generation (first run downloads ~3-21 GB; subsequent runs 1-3 min on M-series)..."
         if python3 "${ROOT}/scripts/generate_clip.py" \
             --prompt "$(grep -A1 '^## Shot 1' "${REAL_DIR}/tiktok.video-prompts.md" | tail -1)" \
             --master-prompt "$(grep -A1 '^## Master prompt' "${REAL_DIR}/tiktok.video-prompts.md" | tail -1)" \
             --aspect 9:16 \
             --output "${REAL_CLIPS}/shot-01.mp4" \
             >"${WORK_DIR}/real_clip.log" 2>&1; then
-            assert_file_exists "mlx-video produced shot-01.mp4" "${REAL_CLIPS}/shot-01.mp4"
+            assert_file_exists "ltx-2-mlx produced shot-01.mp4" "${REAL_CLIPS}/shot-01.mp4"
         else
-            fail "mlx-video clip generation failed (see ${WORK_DIR}/real_clip.log)"
+            fail "ltx-2-mlx clip generation failed (see ${WORK_DIR}/real_clip.log)"
         fi
     else
-        skip "mlx-video not installed (pip install git+https://github.com/Blaizzy/mlx-video.git)"
+        skip "ltx-2-mlx not installed (clone github.com/dgrauet/ltx-2-mlx and run \`uv sync --all-extras\`)"
     fi
 
     # 2b. mlx-audio / generate_narration.py — produce a real narration WAV.
@@ -264,7 +265,7 @@ if [ "${REAL_MODE}" -eq 1 ]; then
     fi
 
     # 2d. End-to-end generate_video.py — only if all three deps available.
-    if has_python_module mlx_video && has_python_module mlx_audio && has_python_module transformers; then
+    if command -v ltx-2-mlx >/dev/null 2>&1 && has_python_module mlx_audio && has_python_module transformers; then
         echo "  Running end-to-end generate_video.py (may take 2-5 minutes)..."
         if python3 "${ROOT}/scripts/generate_video.py" \
             --dir "${REAL_DIR}" \
@@ -276,7 +277,7 @@ if [ "${REAL_MODE}" -eq 1 ]; then
             fail "End-to-end pipeline failed (see ${WORK_DIR}/real_video.log)"
         fi
     else
-        skip "End-to-end skipped — at least one of mlx-video / mlx-audio / transformers is missing"
+        skip "End-to-end skipped — at least one of ltx-2-mlx / mlx-audio / transformers is missing"
     fi
 fi
 

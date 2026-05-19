@@ -9,7 +9,7 @@ Easier path: install everything and ask Claude Code to run them via the `liberty
 - macOS with Apple Silicon (M-series).
 - Python ≥ 3.11.
 - `ffmpeg`: `brew install ffmpeg`.
-- `mlx-video`: `pip install git+https://github.com/Blaizzy/mlx-video.git`
+- `ltx-2-mlx` (for video clips): clone `github.com/dgrauet/ltx-2-mlx` and run `uv sync --all-extras` (or `pip install -e .`). Installs the `ltx-2-mlx` CLI. Default model `dgrauet/ltx-2.3-mlx-q4` (q4 quantized LTX-2.3, ~3 GB, fits 36 GB Macs comfortably). Higher-quality alternatives: `dgrauet/ltx-2.3-mlx-q8` (~10 GB, needs `--ltx-low-ram` on 16–32 GB) or `dgrauet/ltx-2.3-mlx` (bf16, ~21 GB, needs `--ltx-low-ram` on 32 GB).
 - `mlx-audio` (for narration): `pip install mlx-audio scipy`
 - `transformers` + PyTorch (for music): `pip install transformers torch scipy`
 
@@ -28,7 +28,7 @@ python scripts/generate_video.py \
 This will:
 
 1. Parse `tiktok.video-prompts.md` and `tiktok.script.md`.
-2. Generate one 8-second silent clip per shot using `mlx-video` LTX-2 (default).
+2. Generate one 8-second silent clip per shot using `ltx-2-mlx` (default backend; dgrauet LTX-2.3 q4 distilled pipeline).
 3. Stitch the silent clips into `<platform>.video.no-audio.mp4`.
 4. Generate per-shot narration WAVs with mlx-audio (Kokoro), aligned to shot start times.
 5. Generate one music WAV with transformers MusicGen, chaining continuation calls so the WAV matches the exact video duration (no looping). Periodic re-anchoring + crossfades keep long tracks coherent.

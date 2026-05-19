@@ -5,10 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] — 2026-05-20
+
+### Changed
+- **LTX video backend swap: Blaizzy/mlx-video → dgrauet/ltx-2-mlx.** `scripts/generate_clip.py`'s `build_ltx2_command` now invokes the `ltx-2-mlx` CLI (from `github.com/dgrauet/ltx-2-mlx`) instead of `python -m mlx_video.models.ltx_2.generate`. The dgrauet package's loader handles quantized LTX-2.3 weights that fit on consumer Apple Silicon — the Blaizzy loader's smallest supported variant is too large for 36 GB Macs.
+- **Default LTX model: `dgrauet/ltx-2.3-mlx-q4`** (~3 GB, fits 36 GB Macs without `--low-ram`). Override via `--ltx-model-repo` — power-user alternatives: `dgrauet/ltx-2.3-mlx-q8` (better quality, ~10 GB, may need `--ltx-low-ram` on 16–32 GB) or `dgrauet/ltx-2.3-mlx` (bf16, ~21 GB, needs `--ltx-low-ram` on 32 GB).
+- **Default LTX pipeline mode: `distilled`** (fastest). Override via `--ltx-pipeline {distilled,two-stage,two-stages-hq,one-stage}`.
+- **New flag `--ltx-low-ram`** — passes `--low-ram` to `ltx-2-mlx generate` for block streaming on tight RAM.
+- The `liberty-lens-video` skill's dependency check now looks for the `ltx-2-mlx` binary on PATH instead of importing `mlx_video`.
+- Validation harness updated to assert the new CLI shape (`ltx-2-mlx generate` invocation, `--frames` flag, `--distilled` pipeline default, `dgrauet/ltx-2.3-mlx-q4` model default).
+
+### Reverted
+- **v0.6.1's `notapalindrome/ltx23-mlx-av-q4` default for the Blaizzy backend** — that combination was structurally broken. The notapalindrome model has a flat weights layout that doesn't match Blaizzy/mlx-video's expected directory structure (no `text_encoder/` subdir, no `text_projections/*.safetensors`). With the Blaizzy loader, text conditioning would silently use uninitialised weights and the run would either crash trying to load the missing Gemma encoder or produce random output. v0.7.0 supersedes by switching loader rather than reverting; the notapalindrome model itself is replaced by dgrauet's published q4 (which uses dgrauet's own loader).
+
+### Migration notes
+- v0.6.x → v0.7.0 changes the video CLI backend. Uninstall `Blaizzy/mlx-video` is optional (the wan-2 backend in `generate_clip.py` still uses it). For the LTX path, install `dgrauet/ltx-2-mlx` per the README. Model weights from the previous default are not reused — the first `generate_clip.py` run downloads `dgrauet/ltx-2.3-mlx-q4` (~3 GB) to the HuggingFace cache.
+- The `wan-2` backend path is unchanged.
+- The shared CLI flags (`--prompt`, `--aspect`, `--num-frames`, `--seed`, `--output`) keep the same semantics. The LTX-specific flag `--ltx-pipeline` now accepts `{distilled, two-stage, two-stages-hq, one-stage}` instead of mlx-video's `{distilled, dev, dev-two-stage, dev-two-stage-hq}`.
+
 ## [0.6.1] — 2026-05-18
 
 ### Changed
 - **Default LTX video model: `notapalindrome/ltx23-mlx-av-q4`** (was: mlx-video's built-in default, `Lightricks/LTX-2`). The new default is a pre-converted q4 LTX-2.3 weights snapshot (~3 GB) designed for fast inference on M-series. Override via `--ltx-model-repo` (e.g. `--ltx-model-repo prince-canuma/LTX-2-dev` for higher-quality `dev` weights). Validation harness extended with a regression assertion for the new default.
+
+> **Known broken** — superseded by v0.7.0. The notapalindrome model is structurally incompatible with the Blaizzy/mlx-video loader (different weights layout). v0.7.0 switches the LTX backend to `dgrauet/ltx-2-mlx`, whose loader handles quantized LTX-2.3 weights on consumer Apple Silicon.
 
 ## [0.6.0] — 2026-05-17
 

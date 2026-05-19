@@ -55,13 +55,13 @@ Use `Bash` to check each dependency separately so a single failure is identifiab
 
 ```
 which ffmpeg
-python3 -c "import mlx_video" 2>&1
+which ltx-2-mlx
 python3 -c "from mlx_audio.tts.utils import load_model" 2>&1
 python3 -c "from transformers import MusicgenForConditionalGeneration" 2>&1
 ```
 
 - If `ffmpeg` is missing, tell the user `brew install ffmpeg` and stop.
-- If `mlx-video` is missing, tell the user `pip install git+https://github.com/Blaizzy/mlx-video.git` and stop.
+- If `ltx-2-mlx` is missing, tell the user to clone `github.com/dgrauet/ltx-2-mlx` and run `uv sync --all-extras` (or `pip install -e .`) to install the CLI, then stop.
 - If `mlx-audio` is missing, tell the user `pip install mlx-audio` and offer to render with `--no-narration` instead. Wait for the user's answer.
 - If `transformers` (or `torch`) is missing, tell the user `pip install transformers torch scipy` and offer to render with `--no-music` instead. Wait for the user's answer.
 

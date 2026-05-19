@@ -1,4 +1,4 @@
-"""Generate a single ~8-second video clip from one prompt using mlx-video.
+"""Generate a single ~8-second video clip from one prompt using a local video model.
 
 Defaults match the resolution + frame-count table in v0.3.0 plan §Resolution table:
 - 9:16  →  576 × 1024  (TikTok, Instagram Reel)
@@ -7,10 +7,12 @@ Defaults match the resolution + frame-count table in v0.3.0 plan §Resolution ta
 Frame count for 8s @ 24 fps with the 4n+1 constraint is 193.
 
 Backends:
-- ltx-2 (default): fastest, runs `python -m mlx_video.models.ltx_2.generate`.
-  Default model: `notapalindrome/ltx23-mlx-av-q4` (pre-converted q4 LTX-2.3,
-  ~3 GB, designed for fast inference on M-series).
-- wan-2:           higher quality, requires `--wan-model-dir` pointing to converted Wan2.2 weights.
+- ltx-2 (default):  dgrauet/ltx-2-mlx — uses `ltx-2-mlx generate` CLI.
+                    Default model: `dgrauet/ltx-2.3-mlx-q4` (q4 quantized LTX-2.3,
+                    fits comfortably on 36 GB Macs). Pipeline default: `distilled`
+                    (fastest). Pass `--ltx-low-ram` for block streaming on tight RAM.
+- wan-2:            Blaizzy/mlx-video Wan2.2 — requires `--wan-model-dir` pointing
+                    to converted Wan2.2 weights.
 
 Usage:
     python scripts/generate_clip.py \
@@ -31,7 +33,8 @@ from pathlib import Path
 DEFAULT_FPS = 24
 DEFAULT_DURATION_S = 8
 DEFAULT_NUM_FRAMES = 193  # 4n+1 form, ~8s at 24fps
-DEFAULT_LTX_MODEL_REPO = "notapalindrome/ltx23-mlx-av-q4"  # pre-converted q4 LTX-2.3, fast on M-series
+DEFAULT_LTX_MODEL = "dgrauet/ltx-2.3-mlx-q4"  # q4 quantized LTX-2.3, fits 36 GB Macs
+DEFAULT_LTX_PIPELINE = "distilled"  # fastest pipeline mode in dgrauet/ltx-2-mlx
 
 ASPECT_DIMENSIONS = {
     "9:16": (576, 1024),
@@ -41,41 +44,58 @@ ASPECT_DIMENSIONS = {
 }
 
 
+_LTX_PIPELINE_FLAGS = {
+    "distilled": "--distilled",
+    "two-stage": "--two-stage",
+    "two-stages-hq": "--two-stages-hq",
+    "hq": "--two-stages-hq",
+    "one-stage": "--one-stage",
+}
+
+
 def build_ltx2_command(
     *,
     prompt: str,
     width: int,
     height: int,
     num_frames: int,
-    fps: int,
+    fps: int,  # kept for API symmetry; dgrauet/ltx-2-mlx encodes at 24 fps implicitly
     output: Path,
     seed: int | None,
     pipeline: str | None,
     model_repo: str | None,
+    low_ram: bool = False,
 ) -> list[str]:
+    # `ltx-2-mlx` is the installed CLI entry point from the dgrauet/ltx-2-mlx package.
     cmd = [
-        sys.executable,
-        "-m",
-        "mlx_video.models.ltx_2.generate",
+        "ltx-2-mlx",
+        "generate",
         "--prompt",
         prompt,
+        "--output",
+        str(output),
         "--width",
         str(width),
         "--height",
         str(height),
-        "--num-frames",
+        "--frames",
         str(num_frames),
-        "--fps",
-        str(fps),
-        "--output-path",
-        str(output),
+        "--model",
+        model_repo or DEFAULT_LTX_MODEL,
     ]
+    pipeline_key = (pipeline or DEFAULT_LTX_PIPELINE).lower()
+    pipeline_flag = _LTX_PIPELINE_FLAGS.get(pipeline_key)
+    if pipeline_flag is None:
+        raise ValueError(
+            f"Unknown LTX pipeline: {pipeline_key!r}. "
+            f"Choose one of: {sorted(set(_LTX_PIPELINE_FLAGS))}"
+        )
+    cmd.append(pipeline_flag)
     if seed is not None:
         cmd.extend(["--seed", str(seed)])
-    if pipeline:
-        cmd.extend(["--pipeline", pipeline])
-    if model_repo:
-        cmd.extend(["--model-repo", model_repo])
+    if low_ram:
+        cmd.append("--low-ram")
+    _ = fps  # currently unused; framerate is fixed at 24 by the model
     return cmd
 
 
@@ -147,12 +167,22 @@ def main() -> int:
         help="mlx-video backend (default ltx-2, the distilled/fastest pipeline)",
     )
 
-    # LTX-2 options
-    ap.add_argument("--ltx-pipeline", help="LTX-2 pipeline: distilled | dev | dev-two-stage | dev-two-stage-hq")
+    # LTX-2 options (dgrauet/ltx-2-mlx)
+    ap.add_argument(
+        "--ltx-pipeline",
+        choices=("distilled", "two-stage", "two-stages-hq", "hq", "one-stage"),
+        default=DEFAULT_LTX_PIPELINE,
+        help=f"LTX pipeline mode (default: {DEFAULT_LTX_PIPELINE})",
+    )
     ap.add_argument(
         "--ltx-model-repo",
-        default=DEFAULT_LTX_MODEL_REPO,
-        help=f"LTX-2 HuggingFace model repo (default: {DEFAULT_LTX_MODEL_REPO})",
+        default=DEFAULT_LTX_MODEL,
+        help=f"LTX HuggingFace model id (default: {DEFAULT_LTX_MODEL})",
+    )
+    ap.add_argument(
+        "--ltx-low-ram",
+        action="store_true",
+        help="Stream transformer blocks from disk (slower; lets bf16 fit 32 GB Macs, q8 fit 16 GB)",
     )
 
     # Wan-2 options
@@ -191,6 +221,7 @@ def main() -> int:
             seed=args.seed,
             pipeline=args.ltx_pipeline,
             model_repo=args.ltx_model_repo,
+            low_ram=args.ltx_low_ram,
         )
     else:
         if args.wan_model_dir is None:
