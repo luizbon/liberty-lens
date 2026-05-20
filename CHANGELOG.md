@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1] — 2026-05-21
+
+### Fixed
+- **`ltx-2-mlx generate` was failing without `--frame-rate`** — the v0.7.0 builder only emitted `--frames N`, but the dgrauet CLI requires both. `scripts/generate_clip.py` now passes `--frame-rate 24` (the existing `DEFAULT_FPS`) alongside `--frames`. Validation harness extended with a regression assertion.
+
+### Documented
+- **Gemma encoder auto-download (~7 GB).** `ltx-2-mlx generate` defaults its `--gemma` flag to `mlx-community/gemma-3-12b-it-4bit` and pulls it from HuggingFace on first run. Now called out in `scripts/README.md` under "First-run downloads"; combined LTX + Gemma footprint is ~62 GB.
+- **PATH setup for the `ltx-2-mlx` CLI.** The binary lives inside the dgrauet repo's venv. `scripts/README.md` now documents the symlink-into-`~/.local/bin` recipe so the plugin can invoke it as a bare command. The alternative — patching `generate_clip.py` to do venv discovery — was considered and rejected as too invasive for v0.7.x.
+
 ## [0.7.0] — 2026-05-20
 
 ### Changed

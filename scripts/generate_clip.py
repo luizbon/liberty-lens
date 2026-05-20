@@ -59,7 +59,7 @@ def build_ltx2_command(
     width: int,
     height: int,
     num_frames: int,
-    fps: int,  # kept for API symmetry; dgrauet/ltx-2-mlx encodes at 24 fps implicitly
+    fps: int,
     output: Path,
     seed: int | None,
     pipeline: str | None,
@@ -80,6 +80,8 @@ def build_ltx2_command(
         str(height),
         "--frames",
         str(num_frames),
+        "--frame-rate",
+        str(fps),
         "--model",
         model_repo or DEFAULT_LTX_MODEL,
     ]
@@ -95,7 +97,6 @@ def build_ltx2_command(
         cmd.extend(["--seed", str(seed)])
     if low_ram:
         cmd.append("--low-ram")
-    _ = fps  # currently unused; framerate is fixed at 24 by the model
     return cmd
 
 

@@ -132,6 +132,7 @@ assert_contains "generate_clip.py invokes ltx-2-mlx CLI" "${WORK_DIR}/generate_c
 assert_contains "generate_clip.py uses --output flag (dgrauet style)" "${WORK_DIR}/generate_clip.out" '\-\-output'
 assert_contains "generate_clip.py uses 576×1024 for 9:16" "${WORK_DIR}/generate_clip.out" '--width 576'
 assert_contains "generate_clip.py uses 193 frames by default" "${WORK_DIR}/generate_clip.out" '--frames 193'
+assert_contains "generate_clip.py passes --frame-rate 24 (required by ltx-2-mlx)" "${WORK_DIR}/generate_clip.out" '--frame-rate 24'
 assert_contains "generate_clip.py defaults to dgrauet/ltx-2.3-mlx-q4" "${WORK_DIR}/generate_clip.out" 'dgrauet/ltx-2.3-mlx-q4'
 assert_contains "generate_clip.py defaults to --distilled pipeline" "${WORK_DIR}/generate_clip.out" '--distilled'
 

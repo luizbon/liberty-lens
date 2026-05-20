@@ -9,11 +9,34 @@ Easier path: install everything and ask Claude Code to run them via the `liberty
 - macOS with Apple Silicon (M-series).
 - Python ≥ 3.11.
 - `ffmpeg`: `brew install ffmpeg`.
-- `ltx-2-mlx` (for video clips): clone `github.com/dgrauet/ltx-2-mlx` and run `uv sync --all-extras` (or `pip install -e .`). Installs the `ltx-2-mlx` CLI. Default model `dgrauet/ltx-2.3-mlx-q4` (q4 quantized LTX-2.3, ~3 GB, fits 36 GB Macs comfortably). Higher-quality alternatives: `dgrauet/ltx-2.3-mlx-q8` (~10 GB, needs `--ltx-low-ram` on 16–32 GB) or `dgrauet/ltx-2.3-mlx` (bf16, ~21 GB, needs `--ltx-low-ram` on 32 GB).
+- `ltx-2-mlx` (for video clips): clone `github.com/dgrauet/ltx-2-mlx` and run `uv sync --all-extras` (or `pip install -e .`). Installs the `ltx-2-mlx` CLI. Default model `dgrauet/ltx-2.3-mlx-q4` (q4 quantized LTX-2.3, ~55 GB full repo, fits 36 GB Macs comfortably at runtime). Higher-quality alternatives: `dgrauet/ltx-2.3-mlx-q8` (needs `--ltx-low-ram` on 16–32 GB) or `dgrauet/ltx-2.3-mlx` (bf16, ~21 GB, needs `--ltx-low-ram` on 32 GB).
 - `mlx-audio` (for narration): `pip install mlx-audio scipy`
 - `transformers` + PyTorch (for music): `pip install transformers torch scipy`
 
-First-time runs of `mlx-audio` and `transformers` MusicGen download multi-GB model weights to the HuggingFace cache.
+### Make `ltx-2-mlx` visible to the plugin
+
+The `ltx-2-mlx` binary lives inside the dgrauet repo's venv (`~/code/.../ltx-2-mlx/.venv/bin/ltx-2-mlx`). The plugin's `generate_clip.py` invokes it as a bare command, so it must be on PATH. Easiest fix: symlink into a directory that's already on PATH:
+
+```
+ln -s ~/code/<your-clone>/ltx-2-mlx/.venv/bin/ltx-2-mlx ~/.local/bin/ltx-2-mlx
+# Verify:
+which ltx-2-mlx
+```
+
+Alternatively, run `source ~/code/<your-clone>/ltx-2-mlx/.venv/bin/activate` before each Liberty Lens render session.
+
+### First-run downloads (HuggingFace cache)
+
+The first `generate_clip.py` invocation pulls two things from HuggingFace into `~/.cache/huggingface/hub/`:
+
+| Component | Size | Notes |
+|---|---|---|
+| `dgrauet/ltx-2.3-mlx-q4` | ~55 GB | the LTX-2.3 model itself (transformer + VAE + connector + audio decoder) |
+| `mlx-community/gemma-3-12b-it-4bit` | ~7 GB | text encoder (Gemma 3, q4); `ltx-2-mlx generate` defaults to this and pulls it implicitly |
+
+Total: ~62 GB. Subsequent runs reuse the cache.
+
+First-time runs of `mlx-audio` (Kokoro) and `transformers` MusicGen also download multi-GB model weights on demand.
 
 ## Workflow
 
